@@ -1,0 +1,243 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Budget Maison"><meta name="theme-color" content="#0f6b52"></head><body>
+<title>Budget Maison</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Une colonne : résumé du mois, saisie, répartition, historique */
+:root{--bg:#f3f6f4;--card:#fff;--fg:#17241f;--mute:#5a6b63;--line:#d5dfda;--accent:#0f6b52;--on:#fff;--bad:#b3362c;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101714;--card:#18221e;--fg:#e7efeb;--mute:#9db0a7;--line:#2c3a34;--accent:#5fd0aa;--on:#0b1a14;--bad:#ff8d80;--warn:#f2bd4e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101714;--card:#18221e;--fg:#e7efeb;--mute:#9db0a7;--line:#2c3a34;--accent:#5fd0aa;--on:#0b1a14;--bad:#ff8d80;--warn:#f2bd4e;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+.stack{display:grid;gap:16px;min-width:0}
+main{max-width:620px;margin:0 auto;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+h1{margin:0;font-size:1.6rem}h2{margin:0 0 10px;font-size:1.05rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.mute{color:var(--mute);font-size:.88rem;margin:0}
+.total{font-size:2.2rem;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.over{color:var(--bad)}.bar i.over{background:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--mute)}
+input,select,button{font:inherit;min-width:0;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--fg)}
+button{cursor:pointer;width:auto}
+.primary{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600;width:100%;margin-top:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0}
+li{padding:10px 0;border-top:1px solid var(--line)}li:first-child{border:0}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.row>div{min-width:0;overflow-wrap:anywhere}
+.amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+/* Animations */
+@keyframes rise{from{opacity:.2;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes slide{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+section,header{animation:rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+.stack>section:nth-of-type(2){animation-delay:.08s}.stack>section:nth-of-type(3){animation-delay:.16s}.stack>section:nth-of-type(4){animation-delay:.24s}
+section{transition:box-shadow .25s,border-color .25s}
+section:hover,section:focus-within{border-color:var(--accent);box-shadow:0 8px 24px rgb(0 0 0/.1)}
+.bar i{transition:width .7s cubic-bezier(.2,.8,.2,1),background-color .3s}
+.total{transform-origin:left;transition:color .3s}.total.pop{animation:pulse .45s}
+li.new{animation:slide .45s ease-out}
+li{transition:opacity .25s,transform .25s}li.out{opacity:0;transform:translateX(30px)}
+input,select{transition:border-color .2s}input:focus,select:focus{border-color:var(--accent)}
+button{transition:transform .15s,filter .2s}
+button:hover:enabled{filter:brightness(1.1);transform:translateY(-2px)}
+button:active:enabled{transform:scale(.96)}
+.primary.ok{animation:pulse .45s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
+.acts button,.small{font-size:.85rem;padding:6px 10px}
+.check{display:flex;gap:8px;align-items:center;margin-top:10px}.check input{width:auto}
+.warn{color:var(--warn)}.bar i.warn{background:var(--warn)}
+.chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;text-align:center;font-size:.72rem}
+.col{height:110px;display:flex;align-items:flex-end;margin:4px 0}.col i{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;transition:height .7s}
+summary{cursor:pointer;margin-top:12px}details .grid{margin-top:10px}
+.langs{display:grid;gap:10px}.langs button{width:100%;padding:14px}
+.item{display:flex;gap:8px;margin-bottom:8px}.item input{flex:1}
+textarea{width:100%;min-height:90px;font:12px monospace;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:8px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+</style>
+<main>
+<header><div class="top"><h1 data-t="title">Budget Maison</h1><button type="button" id="gear" class="small" data-t="settings" hidden></button></div><p class="mute" id="status" role="status"></p></header>
+
+<section id="s-lang" hidden><h2>Choisis ta langue · Choose your language · اختر لغتك</h2>
+<div class="langs"><button type="button" data-lang="fr">Français</button><button type="button" data-lang="en">English</button><button type="button" data-lang="ar" dir="rtl">العربية</button></div></section>
+
+<div id="s-setup" class="stack" hidden>
+<section><h2 data-t="home"></h2>
+<label><span data-t="lang"></span><select id="lang"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></label>
+<label style="margin-top:10px"><span data-t="currency"></span><select id="cur"></select></label><p class="mute" data-t="noconvert"></p></section>
+<section><h2 data-t="members"></h2><div id="memberEdit"></div><button type="button" class="small" id="addMember" data-t="addMember"></button></section>
+<section><h2 data-t="categories"></h2><div id="catEdit"></div><button type="button" class="small" id="addCat" data-t="addCat"></button></section>
+<section><h2 data-t="backup"></h2><p class="mute" data-t="backupHelp"></p>
+<div class="acts" style="justify-content:flex-start"><button type="button" id="bkMake" data-t="bkMake"></button><button type="button" id="bkFile" data-t="bkFile" hidden></button></div>
+<textarea id="bk" dir="ltr"></textarea>
+<label><span data-t="bkOpen"></span><input type="file" id="file" accept=".json,application/json"></label>
+<div class="acts" style="justify-content:flex-start"><button type="button" id="bkRestore" data-t="restore"></button></div></section>
+<section><p class="mute over" id="setupMsg" role="alert"></p><button type="button" class="primary" id="done" data-t="done"></button></section>
+</div>
+
+<div id="s-app" class="stack" hidden>
+<section>
+<label><span data-t="month"></span><input type="month" id="month"></label>
+<div class="total" id="total">–</div><div class="bar"><i id="fill" style="width:0"></i></div><p class="mute" id="rest"></p>
+<label style="margin-top:12px"><span data-t="budget"></span><input id="budget" type="number" min="0" step="any" inputmode="decimal"></label>
+<details><summary data-t="limits"></summary><p class="mute" data-t="limitsHelp"></p><div class="grid" id="limits"></div></details>
+</section>
+<section id="formbox"><h2 id="formtitle"></h2><form id="form"><div class="grid">
+<label><span data-t="amount"></span><input id="amount" type="number" min="0.001" step="0.001" inputmode="decimal" required></label>
+<label><span data-t="category"></span><select id="cat" required></select></label>
+<label><span data-t="date"></span><input id="date" type="date" required></label>
+<label><span data-t="paidBy"></span><select id="who" required></select></label>
+<label><span data-t="note"></span><input id="note" maxlength="100"></label></div>
+<label class="check" id="reclabel"><input type="checkbox" id="isrec"><span data-t="monthly"></span></label>
+<button class="primary" id="add"></button><button type="button" id="cancel" class="small" style="margin-top:8px" data-t="cancel" hidden></button></form></section>
+<section><h2 data-t="recurring"></h2><ul id="recs"></ul></section>
+<section><h2 data-t="perPerson"></h2><ul id="people"></ul></section>
+<section><h2 data-t="perCat"></h2><ul id="cats"></ul></section>
+<section><h2 data-t="compare"></h2><div class="chart" id="chart"></div><p class="mute" id="unit"></p></section>
+<section><h2 data-t="history"></h2><div class="grid">
+<label><span data-t="search"></span><input id="q" type="search"></label>
+<label><span data-t="person"></span><select id="fwho"></select></label>
+<label><span data-t="category"></span><select id="fcat"></select></label></div>
+<label class="check"><input type="checkbox" id="allm"><span data-t="allMonths"></span></label>
+<p class="mute" id="found"></p><ul id="list"></ul><button type="button" id="export" class="small" data-t="export" hidden></button></section>
+</div>
+</main>
+<script>
+const KEYS='title|settings|home|lang|currency|noconvert|members|addMember|categories|addCat|backup|backupHelp|bkMake|bkFile|bkOpen|restore|done|month|budget|limits|limitsHelp|amount|category|date|paidBy|note|monthly|cancel|recurring|perPerson|perCat|compare|history|search|person|allMonths|export|addTitle|editTitle|add|save|choose|noBudget|over|left|near|exceeded|limit|share|addMonth|added|del|confirm|edit|recEmpty|empty|nomatch|count|all|unit|local|noSave|need|restored|badFile|confirmRestore|remove|name|fileFail'.split('|');
+const TEXT={
+fr:'Budget Maison|Réglages|Ton foyer|Langue|Monnaie|Changer la monnaie ne convertit pas les montants.|Habitants du foyer|+ Ajouter un habitant|Catégories|+ Ajouter une catégorie|Sauvegarde|Tes données restent sur cet appareil. Crée une sauvegarde régulièrement, puis copie le texte ou télécharge le fichier et garde-le en lieu sûr.|Créer une sauvegarde|Télécharger le fichier|Ouvrir un fichier de sauvegarde (ou colle son texte ci-dessus)|Restaurer|Terminer|Mois affiché|Budget par mois|Budgets par catégorie|Alerte à partir de 80 %. Laisse vide pour ne pas fixer de limite.|Montant|Catégorie|Date|Payé par|Note|Cette dépense revient chaque mois|Annuler la modification|Dépenses récurrentes|Total par personne|Par catégorie|Comparaison sur 6 mois|Historique|Rechercher dans les notes|Personne|Chercher dans tous les mois|Exporter en CSV (tableur)|Ajouter une dépense|Modifier la dépense|Ajouter la dépense|Enregistrer la modification|Choisir…|Indique un budget pour voir ce qu’il reste.|Budget dépassé de|Il reste|Proche de la limite|Limite dépassée|Limite|Part du total du mois|Ajouter à ce mois|Déjà ajoutée ce mois|Supprimer|Confirmer|Modifier|Coche « revient chaque mois » en ajoutant une dépense.|Aucune dépense. Ajoute la première avec le formulaire.|Aucune dépense ne correspond.|Dépenses|Toutes|Montants arrondis|Données enregistrées sur cet appareil seulement.|Enregistrement impossible : les données seront perdues à la fermeture.|Ajoute au moins un habitant et une catégorie, tous avec un nom.|Sauvegarde restaurée.|Ce texte n’est pas une sauvegarde valide.|Remplacer les données ? Clique encore|Retirer|Nom|Le fichier n’a pas été enregistré.',
+en:'Home Budget|Settings|Your household|Language|Currency|Changing the currency does not convert amounts.|Household members|+ Add a member|Categories|+ Add a category|Backup|Your data stays on this device. Create a backup regularly, then copy the text or download the file and keep it somewhere safe.|Create a backup|Download the file|Open a backup file (or paste its text above)|Restore|Done|Month shown|Monthly budget|Category budgets|Alert from 80%. Leave empty for no limit.|Amount|Category|Date|Paid by|Note|This expense repeats every month|Cancel editing|Recurring expenses|Total per person|By category|Last 6 months|History|Search notes|Person|Search all months|Export to CSV (spreadsheet)|Add an expense|Edit expense|Add expense|Save changes|Choose…|Set a budget to see what is left.|Over budget by|Remaining|Close to the limit|Limit exceeded|Limit|Share of this month|Add to this month|Already added this month|Delete|Confirm|Edit|Tick “repeats every month” when adding an expense.|No expenses yet. Add the first one with the form.|No matching expense.|Expenses|All|Rounded amounts|Data is saved on this device only.|Cannot save: data will be lost when you close the page.|Add at least one member and one category, each with a name.|Backup restored.|This text is not a valid backup.|Replace your data? Click again|Remove|Name|The file was not saved.',
+ar:'ميزانية البيت|الإعدادات|بيتك|اللغة|العملة|تغيير العملة لا يحوّل المبالغ.|أفراد البيت|+ إضافة فرد|الفئات|+ إضافة فئة|النسخة الاحتياطية|تبقى بياناتك على هذا الجهاز. أنشئ نسخة احتياطية بانتظام، ثم انسخ النص أو نزّل الملف واحفظه في مكان آمن.|إنشاء نسخة احتياطية|تنزيل الملف|فتح ملف نسخة احتياطية (أو الصق نصه أعلاه)|استعادة|تم|الشهر المعروض|الميزانية الشهرية|ميزانية كل فئة|تنبيه ابتداءً من 80%. اترك الخانة فارغة لعدم تحديد حد.|المبلغ|الفئة|التاريخ|دفعها|ملاحظة|هذا المصروف يتكرر كل شهر|إلغاء التعديل|المصاريف المتكررة|المجموع لكل شخص|حسب الفئة|مقارنة آخر 6 أشهر|السجل|البحث في الملاحظات|الشخص|البحث في كل الأشهر|تصدير CSV (جدول بيانات)|إضافة مصروف|تعديل المصروف|إضافة المصروف|حفظ التعديل|اختر…|حدد ميزانية لمعرفة المبلغ المتبقي.|تجاوزت الميزانية بمبلغ|المتبقي|قريب من الحد|تم تجاوز الحد|الحد|النسبة من مجموع الشهر|إضافة إلى هذا الشهر|أضيف هذا الشهر|حذف|تأكيد|تعديل|اختر «يتكرر كل شهر» عند إضافة مصروف.|لا توجد مصاريف. أضف أول مصروف من النموذج.|لا توجد نتائج مطابقة.|المصاريف|الكل|مبالغ تقريبية|البيانات محفوظة على هذا الجهاز فقط.|تعذر الحفظ: ستضيع البيانات عند إغلاق الصفحة.|أضف فردًا وفئة على الأقل، مع اسم لكل منهما.|تمت استعادة النسخة.|هذا النص ليس نسخة احتياطية صالحة.|هل تستبدل البيانات؟ اضغط مرة أخرى|إزالة|الاسم|لم يتم حفظ الملف.'};
+const DEF={food:['Alimentation','Food','الطعام'],home:['Logement','Housing','السكن'],bills:['Factures','Bills','الفواتير'],transport:['Transport','Transport','المواصلات'],health:['Santé','Health','الصحة'],school:['Études','Education','الدراسة'],fun:['Loisirs','Leisure','الترفيه'],other:['Autre','Other','أخرى']};
+const LI={fr:0,en:1,ar:2},LOC={fr:'fr-FR',en:'en-GB',ar:'ar-u-nu-latn'};
+const KEY='budget-maison-v1';
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date(),today=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const blank=()=>({v:1,lang:'',ready:false,currency:'EUR',budget:0,limits:{},members:[],cats:Object.keys(DEF).map(id=>({id,name:null})),items:[],recs:[]});
+// Vérifie et nettoie des données lues (stockage ou sauvegarde importée)
+function clean(d){
+  if(!d||d.v!==1||![d.members,d.cats,d.items,d.recs].every(Array.isArray))throw new Error('invalid');
+  const s=v=>String(v??'').slice(0,100),num=v=>Math.max(0,Number(v)||0),okId=v=>/^[\w-]{1,80}$/.test(v);
+  const who=a=>a.filter(x=>x&&okId(x.id)).map(x=>({id:x.id,name:x.name==null&&Object.hasOwn(DEF,x.id)?null:s(x.name),gone:!!x.gone}));
+  const exp=x=>({id:x.id,amount:num(x.amount),cat:s(x.cat),who:s(x.who),note:s(x.note)});
+  const limits={};Object.entries(d.limits||{}).forEach(([k,v])=>{if(okId(k))limits[k]=num(v)});
+  return {v:1,lang:Object.hasOwn(LI,d.lang)?d.lang:'',ready:!!d.ready,currency:/^[A-Z]{3}$/.test(d.currency)?d.currency:'EUR',budget:num(d.budget),limits,members:who(d.members),cats:who(d.cats),
+    items:d.items.filter(x=>x&&okId(x.id)&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)).map(x=>({...exp(x),date:x.date})),
+    recs:d.recs.filter(x=>x&&okId(x.id)).map(x=>({...exp(x),day:Math.min(31,Math.max(1,Math.floor(num(x.day))))}))};
+}
+let S=blank(),saveFailed=false;
+try{const raw=localStorage.getItem(KEY);if(raw)S=clean(JSON.parse(raw))}catch(e){saveFailed=true}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));saveFailed=false}catch(e){saveFailed=true}status()}
+const t=k=>TEXT[S.lang||'fr'].split('|')[KEYS.indexOf(k)];
+function status(){$('status').textContent=S.lang?t(saveFailed?'noSave':'local'):''}
+const label=x=>x.name??DEF[x.id][LI[S.lang||'fr']];
+const nameOf=(list,id)=>{const x=list.find(i=>i.id===id);return x?label(x):'?'};
+const live=list=>list.filter(x=>!x.gone);
+const fmt=n=>n.toLocaleString(LOC[S.lang||'fr'],{maximumFractionDigits:3})+' '+S.currency;
+const sum=a=>a.reduce((n,i)=>n+Math.round(i.amount*1000),0)/1000;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let shown=0,frame=0,armed=null,editing=null,restoreArmed=false,seen=new Set();const widths=new Map();
+function flash(e,c){e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}
+function countTo(n){cancelAnimationFrame(frame);if(calm||n===shown){shown=n;$('total').textContent=fmt(n);return}
+  const from=shown,t0=performance.now();flash($('total'),'pop');
+  const step=ts=>{const k=Math.max(0,Math.min(1,(ts-t0)/600));shown=k<1?Math.round((from+(n-from)*(1-(1-k)**3))*100)/100:n;$('total').textContent=fmt(shown);if(k<1)frame=requestAnimationFrame(step)};frame=requestAnimationFrame(step)}
+function grow(i,key,v,prop='width'){i.style[prop]=(widths.get(key)||0)+'%';widths.set(key,v);requestAnimationFrame(()=>requestAnimationFrame(()=>i.style[prop]=v+'%'))}
+function btn(text,fn){const b=el('button','',text);b.type='button';b.onclick=fn;return b}
+function confirmBtn(key,fn){return btn(t(armed===key?'confirm':'del'),()=>{if(armed!==key){armed=key;render();return}armed=null;fn()})}
+function options(sel,list,first,keep){const v=keep??sel.value;sel.replaceChildren(new Option(first,''),...list.map(x=>new Option(label(x),x.id)));sel.value=list.some(x=>x.id===v)?v:''}
+function line(name,value,pct,key,cls,sub){const li=el('li'),r=el('div','row'),bar=el('div','bar'),i=el('i',cls);r.append(el('div','',name),el('span','amt',value));grow(i,key,Math.min(100,pct));bar.append(i);li.append(r,bar);if(sub)li.append(el('p','mute '+cls,sub));return li}
+function show(id){['s-lang','s-setup','s-app'].forEach(x=>$(x).hidden=x!==id);$('gear').hidden=id!=='s-app'}
+function translate(){
+  document.documentElement.lang=S.lang||'fr';document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));status();
+}
+function editor(box,list){
+  $(box).replaceChildren(...live(list).map(x=>{const row=el('div','item'),i=el('input');i.value=label(x);i.maxLength=40;i.placeholder=t('name');i.setAttribute('aria-label',t('name'));
+    i.oninput=()=>{x.name=i.value;persist()};
+    row.append(i,btn(t('remove'),()=>{const used=S.items.concat(S.recs).some(e=>e.cat===x.id||e.who===x.id);if(used)x.gone=true;else list.splice(list.indexOf(x),1);persist();setup()}));return row}));
+}
+function setup(){translate();show('s-setup');$('lang').value=S.lang;$('cur').value=S.currency;editor('memberEdit',S.members);editor('catEdit',S.cats)}
+function openApp(){translate();show('s-app');
+  options($('cat'),live(S.cats),t('choose'));options($('who'),live(S.members),t('choose'));
+  options($('fwho'),S.members,t('all'));options($('fcat'),S.cats,t('all'));endEdit();
+  $('limits').replaceChildren(...live(S.cats).map(c=>{const l=el('label','',label(c)),i=el('input');i.type='number';i.min=0;i.step='any';i.value=S.limits[c.id]||'';i.onchange=()=>{S.limits[c.id]=Math.max(0,Number(i.value)||0);persist();render()};l.append(i);return l}));
+  $('budget').value=S.budget||'';render()}
+function endEdit(){editing=null;$('formtitle').textContent=t('addTitle');$('add').textContent=t('add');$('cancel').hidden=true;$('reclabel').hidden=false;
+  options($('cat'),live(S.cats),t('choose'),'');options($('who'),live(S.members),t('choose'),'');$('amount').value='';$('note').value='';$('isrec').checked=false;$('date').value=today}
+function startEdit(x){endEdit();editing=x.id;$('formtitle').textContent=t('editTitle');$('add').textContent=t('save');$('cancel').hidden=false;$('reclabel').hidden=true;
+  const keep=(list,id)=>list.filter(i=>!i.gone||i.id===id);
+  options($('cat'),keep(S.cats,x.cat),t('choose'),x.cat);options($('who'),keep(S.members,x.who),t('choose'),x.who);
+  $('amount').value=x.amount;$('date').value=x.date;$('note').value=x.note;$('formbox').scrollIntoView({behavior:calm?'auto':'smooth'})}
+function put(item){S.items=S.items.filter(i=>i.id!==item.id).concat(item)}
+function render(){
+  const m=$('month').value,newest=(a,b)=>b.date.localeCompare(a.date),rows=S.items.filter(i=>i.date.startsWith(m)).sort(newest);
+  const total=sum(rows),b=S.budget,over=b>0&&total>b;
+  countTo(total);$('total').classList.toggle('over',over);$('fill').style.width=(b?Math.min(100,total/b*100):0)+'%';$('fill').className=over?'over':'';
+  $('rest').textContent=!b?t('noBudget'):t(over?'over':'left')+' : '+fmt(Math.round(Math.abs(b-total)*1000)/1000);
+  $('people').replaceChildren(...S.members.map(p=>[p,sum(rows.filter(i=>i.who===p.id))]).filter(([p,v])=>!p.gone||v).map(([p,v])=>line(label(p),fmt(v),total?v/total*100:0,'p'+p.id,'')));
+  $('cats').replaceChildren(...S.cats.map(c=>[c,sum(rows.filter(i=>i.cat===c.id)),c.gone?0:S.limits[c.id]||0]).filter(c=>c[1]||c[2]).sort((a,b)=>b[1]-a[1]).map(([c,v,l])=>{
+    const cls=!l?'':v>l?'over':v>=l*.8?'warn':'';
+    return line(label(c),fmt(v),l?v/l*100:total?v/total*100:0,'c'+c.id,cls,!l?t('share'):(cls?t(cls==='over'?'exceeded':'near')+' · ':'')+t('limit')+' : '+fmt(l))}));
+  if(!$('cats').children.length)$('cats').append(el('li','mute',t('empty')));
+  const [y,mo]=m.split('-').map(Number);
+  const months=[5,4,3,2,1,0].map(k=>{const d=new Date(y,mo-1-k,1),key=d.getFullYear()+'-'+pad(d.getMonth()+1);return {key,label:d.toLocaleDateString(LOC[S.lang],{month:'short'}),v:sum(S.items.filter(i=>i.date.startsWith(key)))}});
+  const max=Math.max(1,...months.map(x=>x.v));
+  $('chart').replaceChildren(...months.map(x=>{const d=el('div'),c=el('div','col'),i=el('i');grow(i,'m'+x.key,x.v/max*100,'height');c.append(i);d.append(el('div','',x.v.toLocaleString(LOC[S.lang],{notation:'compact',maximumFractionDigits:1})),c,el('div','',x.label));return d}));
+  $('unit').textContent=t('unit')+' · '+S.currency;
+  $('recs').replaceChildren(...S.recs.map(r=>{const li=el('li'),top=el('div','row'),acts=el('div','acts'),id='rec_'+r.id+'_'+m;
+    top.append(el('div','',[nameOf(S.cats,r.cat),r.note,nameOf(S.members,r.who)].filter(Boolean).join(' · ')),el('span','amt',fmt(r.amount)));
+    const done=S.items.some(i=>i.id===id),a=btn(t(done?'added':'addMonth'),()=>{const day=Math.min(r.day,new Date(y,mo,0).getDate());put({id,amount:r.amount,cat:r.cat,who:r.who,note:r.note,date:m+'-'+pad(day)});persist();render()});a.disabled=done;
+    acts.append(a,confirmBtn('r'+r.id,()=>{S.recs=S.recs.filter(i=>i!==r);persist();render()}));li.append(top,acts);return li}));
+  if(!S.recs.length)$('recs').append(el('li','mute',t('recEmpty')));
+  const q=$('q').value.trim().toLocaleLowerCase();
+  const found=($('allm').checked?[...S.items].sort(newest):rows).filter(i=>(!q||i.note.toLocaleLowerCase().includes(q))&&(!$('fwho').value||i.who===$('fwho').value)&&(!$('fcat').value||i.cat===$('fcat').value));
+  $('found').textContent=t('count')+' : '+found.length+' · '+fmt(sum(found));
+  $('list').replaceChildren(...found.map(x=>{const li=el('li',seen.has(x.id)?'':'new'),r=el('div','row'),left=el('div'),acts=el('div','acts');
+    left.append(el('div','',[nameOf(S.cats,x.cat),x.note].filter(Boolean).join(' · ')),el('p','mute',x.date.split('-').reverse().join('/')+' · '+nameOf(S.members,x.who)));
+    acts.append(btn(t('edit'),()=>startEdit(x)),confirmBtn(x.id,()=>{S.items=S.items.filter(i=>i.id!==x.id);if(editing===x.id)endEdit();persist();render()}));
+    r.append(left,el('span','amt',fmt(x.amount)));li.append(r,acts);return li}));
+  seen=new Set(found.map(x=>x.id));
+  if(!found.length)$('list').append(el('li','mute',t(S.items.length?'nomatch':'empty')));
+}
+['EUR','USD','GBP','CAD','CHF','EGP','MAD','DZD','TND','SAR','AED','XOF','XAF'].forEach(c=>$('cur').add(new Option(c,c)));
+$('month').value=today.slice(0,7);
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.lang;persist();setup()});
+$('lang').onchange=()=>{S.lang=$('lang').value;persist();setup()};
+$('cur').onchange=()=>{S.currency=$('cur').value;persist()};
+function addEntry(list,box){list.push({id:newId(),name:''});editor(box,list);$(box).lastElementChild.querySelector('input').focus()}
+$('addMember').onclick=()=>addEntry(S.members,'memberEdit');$('addCat').onclick=()=>addEntry(S.cats,'catEdit');
+$('done').onclick=()=>{const ok=l=>live(l).length&&live(l).every(x=>label(x).trim());
+  if(!ok(S.members)||!ok(S.cats)){$('setupMsg').textContent=t('need');return}$('setupMsg').textContent='';S.ready=true;persist();openApp()};
+$('gear').onclick=setup;
+$('budget').onchange=()=>{S.budget=Math.max(0,Number($('budget').value)||0);persist();render()};
+$('month').onchange=()=>{if(!$('month').value)$('month').value=today.slice(0,7);render()};
+['fwho','fcat','allm'].forEach(i=>$(i).onchange=render);$('q').oninput=render;$('cancel').onclick=endEdit;
+$('form').onsubmit=e=>{e.preventDefault();const amount=Math.round(Number($('amount').value)*1000)/1000;if(!(amount>0))return;
+  const d={amount,cat:$('cat').value,who:$('who').value,date:$('date').value,note:$('note').value.trim()},wasEdit=editing,rid=newId(),repeat=!wasEdit&&$('isrec').checked;
+  put({...d,id:wasEdit||(repeat?'rec_'+rid+'_'+d.date.slice(0,7):newId())});
+  if(repeat)S.recs.push({id:rid,amount,cat:d.cat,who:d.who,note:d.note,day:Number(d.date.slice(8))});
+  persist();endEdit();$('month').value=d.date.slice(0,7);render();flash($('add'),'ok')};
+$('bkMake').onclick=()=>{$('bk').value=JSON.stringify(S);$('bk').select()};
+$('file').onchange=async()=>{const f=$('file').files[0];if(f)$('bk').value=await f.text()};
+$('bkRestore').onclick=()=>{let d;try{d=clean(JSON.parse($('bk').value));if(!d.lang)throw 0}catch(e){$('setupMsg').textContent=t('badFile');return}
+  if(!restoreArmed){restoreArmed=true;$('bkRestore').textContent=t('confirmRestore');return}
+  restoreArmed=false;S=d;persist();$('bk').value='';setup();$('setupMsg').textContent=t('restored')};
+$('bk').oninput=()=>{restoreArmed=false;$('bkRestore').textContent=t('restore')};
+(async()=>{let dl=null;try{dl=await window.claude?.use('downloads')}catch(e){}
+  if(!dl)return;
+  const save=async(filename,data)=>{try{await dl.save({filename,data})}catch(e){$('status').textContent=t('fileFail')}};
+  $('bkFile').hidden=false;$('bkFile').onclick=()=>save('budget-maison-sauvegarde.json',JSON.stringify(S));
+  $('export').hidden=false;$('export').onclick=()=>{const cell=v=>{let x=String(v??'');if(/^[=+\-@\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};
+    const rows=[['date','amount','currency','category','paidBy','note'].map(k=>k==='currency'?t('currency'):t(k))].concat([...S.items].sort((a,b)=>a.date.localeCompare(b.date)).map(i=>[i.date,S.lang==='fr'?String(i.amount).replace('.',','):i.amount,S.currency,nameOf(S.cats,i.cat),nameOf(S.members,i.who),i.note]));
+    save('budget.csv','﻿'+rows.map(r=>r.map(cell).join(S.lang==='fr'?';':',')).join('\r\n'))};
+})();
+if(!S.lang){show('s-lang')}else if(!S.ready)setup();else openApp();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body></html>
